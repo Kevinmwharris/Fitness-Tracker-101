@@ -1885,6 +1885,7 @@
     let twoMinSeconds = 120;
 
     async function persistState() {
+      try { localStorage.setItem('habitTracker101State', JSON.stringify(appState)); } catch (e) {}
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
         try {
           await window.notebookAppApi.setAppState(appState);
@@ -2879,6 +2880,7 @@
     // 12. INITIALIZATION
     // =========================================================================
     async function initApp() {
+      try { const localSaved = localStorage.getItem('habitTracker101State'); if (localSaved) { appState = Object.assign(appState, JSON.parse(localSaved)); } } catch (e) {}
       if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
         try {
           const saved = await window.notebookAppApi.getAppState();
@@ -2913,5 +2915,14 @@
     });
   }
 </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
